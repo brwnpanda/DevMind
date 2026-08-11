@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DevMind — Codebase Intelligence</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="noise"></div>
+    <main class="shell">
+      <header>
+        <a class="brand" href="/"><span class="brand-mark">✦</span><span>DevMind</span></a>
+        <div class="status"><span class="status-dot"></span><span id="connection-label">Local API ready</span></div>
+      </header>
+
+      <section class="hero">
+        <p class="eyebrow">REPOSITORY INTELLIGENCE</p>
+        <h1>Understand a codebase<br /><em>before you touch it.</em></h1>
+        <p class="subtitle">Index a local repository, then ask Gemini for grounded engineering analysis with source citations.</p>
+      </section>
+
+      <section class="workspace">
+        <aside class="sidebar">
+          <div class="section-title"><span>01</span> Index repository</div>
+          <form id="index-form">
+            <label for="repo-path">Local path</label>
+            <input id="repo-path" type="text" placeholder="/path/to/project" required />
+            <label for="repo-id">Repository name <small>(optional)</small></label>
+            <input id="repo-id" type="text" placeholder="my-project" />
+            <button class="primary" id="index-button" type="submit">Index codebase <span>→</span></button>
+          </form>
+          <p class="index-note" id="index-status">No repository indexed in this session.</p>
+          <div class="sidebar-divider"></div>
+          <div class="section-title"><span>02</span> Analysis mode</div>
+          <label for="task">Choose a focused workflow</label>
+          <select id="task">
+            <option value="auto">Auto-detect task</option>
+            <option value="explain">Explain code</option>
+            <option value="document">Write documentation</option>
+            <option value="debug">Debug an issue</option>
+            <option value="duplicates">Find duplicate logic</option>
+          </select>
+          <div class="mode-copy" id="mode-copy">DevMind chooses the best engineering workflow from your question.</div>
+        </aside>
+
+        <section class="chat-panel">
+          <div class="chat-head">
+            <div><p class="eyebrow">CONVERSATION</p><h2 id="chat-title">Ready when you are</h2></div>
+            <button class="quiet-button" id="clear-button" type="button">Clear chat</button>
+          </div>
+          <div class="messages" id="messages">
+            <article class="welcome-card">
+              <div class="spark">✦</div>
+              <h3>Give your codebase a voice.</h3>
+              <p>Start by indexing a repository on the left. Then ask about architecture, a function, an error, or repeated code.</p>
+              <div class="suggestions">
+                <button type="button" data-question="Explain the architecture and main data flow.">Explain the architecture</button>
+                <button type="button" data-question="Where is the authentication flow implemented?">Find authentication</button>
+                <button type="button" data-question="Find potential duplicate logic in this repository.">Check duplicate logic</button>
+              </div>
+            </article>
+          </div>
+          <form class="composer" id="chat-form">
+            <textarea id="question" rows="1" placeholder="Ask a question about the indexed codebase…" required></textarea>
+            <button class="send-button" id="send-button" type="submit" aria-label="Send question">↑</button>
+          </form>
+          <p class="composer-hint">⌘ / Ctrl + Enter to send · Responses are grounded in indexed code</p>
+        </section>
+      </section>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
