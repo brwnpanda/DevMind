@@ -1,4 +1,5 @@
 from app.services.parser import RepositoryParser
+from app.services.embeddings import HashEmbeddingProvider
 from app.services.store import JsonVectorStore
 
 
@@ -14,6 +15,6 @@ def test_semantic_store_returns_hit(tmp_path):
     repo.mkdir()
     (repo / "auth.py").write_text("def authenticate_user(password):\n    return password == 'secret'\n")
     chunks = RepositoryParser().parse(repo)
-    store = JsonVectorStore(tmp_path / "indexes")
+    store = JsonVectorStore(tmp_path / "indexes", embedder=HashEmbeddingProvider())
     store.save("demo", chunks)
     assert store.search("demo", "how does user authentication work")[0].file_path == "auth.py"

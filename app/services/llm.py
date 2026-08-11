@@ -5,26 +5,26 @@ from typing import Any
 
 
 class AnswerGenerator:
-    def generate(self, prompt: str, sources: list[dict]) -> str:
-        """Use LangChain's Gemini chat model when configured; otherwise stay local."""
-        if os.getenv("GEMINI_API_KEY"):
-            try:
-                from langchain_google_genai import ChatGoogleGenerativeAI
+    """Generate local code reports through LangChain and an Ollama server."""
 
-                model = ChatGoogleGenerativeAI(
-                    model="gemini-2.0-flash",
-                    temperature=0.2,
-                    google_api_key=os.environ["GEMINI_API_KEY"],
-                )
-                response = model.invoke(prompt)
-                return self._content_as_text(response.content) or "The model returned no text."
-            except Exception:
-                # Retrieval must remain available when a key is invalid or a provider is down.
-                pass
+    def __init__(self):
+        self.model_name = os.getenv("OLLAMA_MODEL", "qwen2.5-coder:7b")
+        self.base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+
+    def generate(self, prompt: str, sources: list[dict]) -> str:
+        try:
+            from langchain_ollama import ChatOllama
+
+            model = ChatOllama(model=self.model_name, base_url=self.base_url, temperature=0.2)
+            response = model.invoke(prompt)
+            return self._content_as_text(response.content) or "The local model returned no text."
+        except Exception:
+            # Retrieval remains usable when Ollama is not running or its model is not downloaded.
+            pass
         if not sources:
             return "I couldn't find indexed code that supports an answer. Index the repository and try a more specific question."
         excerpts = "\n\n".join(f"- `{item['file_path']}:{item['start_line']}`: {item['content'][:240].replace(chr(10), ' ')}" for item in sources[:3])
-        return "Based on the retrieved code, these are the most relevant implementation details:\n\n" + excerpts
+        return "Ollama is unavailable, so here are the retrieved code references:\n\n" + excerpts
 
     @staticmethod
     def _content_as_text(content: Any) -> str:

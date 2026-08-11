@@ -1,8 +1,8 @@
 # DevMind
 
-DevMind is an intermediate, portfolio-ready AI software-engineering assistant. It ingests a local Python repository, builds a persistent semantic index, and answers codebase questions with citations. A LangGraph workflow routes engineering tasks such as code explanation, documentation, duplicate-logic detection, and debugging.
+DevMind is an intermediate, portfolio-ready AI software-engineering assistant. It ingests a local Python repository, builds a persistent semantic index with Hugging Face code embeddings, and answers codebase questions with citations. A LangGraph workflow routes engineering tasks such as code explanation, documentation, duplicate-logic detection, and debugging through a local Ollama model.
 
-The project is deliberately designed to be understandable: embeddings are provided by a small deterministic local provider by default, so the whole pipeline runs without API keys. Set `GEMINI_API_KEY` to optionally use Gemini through LangChain's `ChatGoogleGenerativeAI` for richer generated responses.
+The project runs without cloud API keys. It uses Jina's Hugging Face code embedding model for semantic search and Qwen Coder through Ollama to generate reports locally. The first use downloads the models to your machine.
 
 ## Features
 
@@ -19,10 +19,14 @@ The project is deliberately designed to be understandable: embeddings are provid
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+# Install Ollama from https://ollama.com, then download the local coding model.
+ollama pull qwen2.5-coder:7b
 uvicorn app.main:app --reload
 ```
 
 Open `http://127.0.0.1:8000/docs` for the API or `http://127.0.0.1:8000/` for the UI.
+
+If your machine has limited memory, use `qwen2.5-coder:3b` instead and set `OLLAMA_MODEL=qwen2.5-coder:3b` in `.env`.
 
 ## Typical flow
 
@@ -41,13 +45,13 @@ curl -X POST http://127.0.0.1:8000/chat \
 ## Architecture
 
 ```
-FastAPI -> RepositoryParser -> Chunker -> EmbeddingProvider -> JSONVectorStore
-    ^                                                       |
-    |                         retrieval                     v
-    +----------------------- LangGraph <--- RAG service <---+
+FastAPI -> RepositoryParser -> Chunker -> Jina Code Embeddings -> JSONVectorStore
+    ^                                                               |
+    |                               retrieval                       v
+    +------------------ LangGraph <- Qwen Coder / Ollama <- RAG service
 ```
 
-`app/llm.py` invokes Gemini through LangChain and uses a deterministic fallback so retrieval and workflow behavior remain testable. Gemini is intentionally an optional boundary; replace the provider with another hosted model without changing indexing or workflow code.
+`app/llm.py` invokes Qwen Coder locally through LangChain's Ollama integration. `app/services/embeddings.py` downloads Jina's code-aware embedding model on the first repository index. Both providers are isolated behind small interfaces, making later model swaps straightforward.
 
 ## API endpoints
 

@@ -5,14 +5,14 @@ from dataclasses import asdict
 from pathlib import Path
 
 from app.models import SearchHit
-from app.services.embeddings import HashEmbeddingProvider
+from app.services.embeddings import CodeEmbeddingProvider
 from app.services.parser import CodeChunk
 
 
 class JsonVectorStore:
-    def __init__(self, base_path: Path = Path("data/indexes")):
+    def __init__(self, base_path: Path = Path("data/indexes"), embedder=None):
         self.base_path = base_path
-        self.embedder = HashEmbeddingProvider()
+        self.embedder = embedder or CodeEmbeddingProvider()
 
     def save(self, repo_id: str, chunks: list[CodeChunk]) -> None:
         self.base_path.mkdir(parents=True, exist_ok=True)
